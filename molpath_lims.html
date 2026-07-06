@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Molecular Pathology Tracking System</title>
+<style>
+/* ═══ DESIGN TOKENS ═══ */
+:root{
+  --navy:#1B3F6B;
+  --navy-dark:#122D50;
+  --navy-mid:#24568A;
+  --teal:#2A9D8F;
+  --teal-light:#3BBCAD;
+  --gold:#D4A017;
+  --gold-soft:#F0C040;
+  --bg:#EFF2F6;
+  --white:#FFFFFF;
+  --row-alt:#F7F9FC;
+  --border:#D5DBE5;
+  --border-light:#E8EDF4;
+  --text:#1E2D3D;
+  --text-muted:#5A6B7E;
+  --text-light:#8A9BB0;
+  --green:#217A4B;
+  --green-bg:#E4F4EC;
+  --amber:#8A6200;
+  --amber-bg:#FBF3D5;
+  --red:#A62020;
+  --red-bg:#FBECEC;
+  --blue-bg:#E5EEF8;
+  --gray-bg:#EEF1F5;
+  --new-badge:#D4A017;
+  --r:8px;
+  --r-sm:5px;
+  --shadow:0 1px 3px rgba(18,45,80,.07), 0 8px 24px -12px rgba(18,45,80,.14);
+  --shadow-sm:0 1px 2px rgba(18,45,80,.08);
+  --font:'Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,Roboto,sans-serif;
+  --mono:'Consolas','SFMono-Regular','Liberation Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+button{font-family:var(--font);cursor:pointer;}
+input,select,textarea{font-family:var(--font);}
+
+/* ═══ LOGIN ═══ */
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(145deg,var(--navy-dark) 0%,var(--navy) 55%,#1F5080 100%);
+}
+.lc{
+  width:100%;max-width:900px;display:grid;grid-template-columns:1.05fr 1fr;
+  background:var(--white);border-radius:16px;overflow:hidden;
+  box-shadow:0 30px 70px -20px rgba(10,25,50,.6);
+}
+@media(max-width:680px){.lc{grid-template-columns:1fr;}}
+.lc-left{
+  background:linear-gradient(160deg,var(--navy-dark),var(--navy-mid) 80%);
+  color:#fff;padding:44px 38px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.lc-left .logo{display:flex;align-items:center;gap:12px;margin-bottom:28px;}
+.lc-left .logo-mark{
+  width:46px;height:46px;border-radius:11px;
+  background:linear-gradient(135deg,var(--teal),var(--teal-light));
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;
+  box-shadow:0 4px 14px rgba(42,157,143,.45);
+}
+.lc-left .logo-text h1{font-size:15px;font-weight:700;letter-spacing:.1px;}
+.lc-left .logo-text p{font-size:10.5px;color:#9DC0DC;letter-spacing:.5px;text-transform:uppercase;margin-top:2px;}
+.lc-left h2{font-size:22px;font-weight:700;line-height:1.35;margin-bottom:14px;}
+.lc-left .desc{font-size:13px;color:#B0CCDF;line-height:1.65;}
+.lc-left .features{margin-top:26px;display:flex;flex-direction:column;gap:10px;}
+.lc-left .feat{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;color:#C2D8E8;}
+.lc-left .feat-dot{width:18px;height:18px;border-radius:5px;background:rgba(42,157,143,.35);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:10px;}
+.lc-left .foot{font-size:10.5px;color:#6E97B5;margin-top:30px;}
+
+.lc-right{padding:44px 42px;display:flex;flex-direction:column;justify-content:center;}
+.lc-right h3{font-size:20px;font-weight:700;color:var(--navy-dark);margin-bottom:5px;}
+.lc-right .sub{font-size:12.5px;color:var(--text-muted);margin-bottom:26px;}
+.login-err{
+  background:var(--red-bg);color:var(--red);border:1px solid rgba(166,32,32,.2);
+  border-radius:var(--r-sm);padding:9px 13px;font-size:12.5px;margin-bottom:14px;
+  font-weight:500;display:none;
+}
+.login-err.show{display:block;}
+.lf{display:flex;flex-direction:column;gap:5px;margin-bottom:16px;}
+.lf label{font-size:11px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.4px;}
+.lf select,.lf input{
+  border:1.5px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;font-size:13.5px;
+  background:#FAFBFD;color:var(--text);transition:border-color .15s,box-shadow .15s;
+}
+.lf select:focus,.lf input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(42,157,143,.14);background:#fff;}
+.lf-check{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;font-size:12.5px;}
+.lf-check label{display:flex;align-items:center;gap:7px;color:var(--text-muted);cursor:pointer;}
+.lf-check a{color:var(--teal);text-decoration:none;font-weight:600;}
+.login-btn{
+  width:100%;background:var(--navy);color:#fff;border:none;border-radius:var(--r-sm);
+  padding:12.5px;font-size:14px;font-weight:700;letter-spacing:.2px;
+  box-shadow:0 4px 14px rgba(27,63,107,.3);transition:background .15s;
+}
+.login-btn:hover{background:var(--navy-mid);}
+.login-hint{font-size:11px;color:var(--text-light);margin-top:16px;text-align:center;}
+
+/* ═══ TOP NAV BAR ═══ */
+.topbar{
+  background:var(--navy-dark);color:#fff;
+  padding:0 0 0 22px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 8px rgba(0,0,0,.22);position:sticky;top:0;z-index:200;height:56px;
+}
+.brand{display:flex;align-items:center;gap:10px;padding-right:16px;border-right:1px solid rgba(255,255,255,.1);}
+.brand-mark{width:32px;height:32px;border-radius:7px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;}
+.brand-name{font-size:14px;font-weight:700;line-height:1.2;}
+.brand-sub{font-size:9.5px;color:#8AB6D0;text-transform:uppercase;letter-spacing:.5px;}
+/* breadcrumb-style nav matching legacy */
+.bc-nav{display:flex;align-items:center;height:56px;flex:1;overflow-x:auto;scrollbar-width:none;}
+.bc-nav::-webkit-scrollbar{display:none;}
+.bc-sep{color:rgba(255,255,255,.25);font-size:12px;padding:0 2px;flex-shrink:0;}
+.bc-btn{
+  background:none;border:none;color:#A4C0D8;font-size:12.5px;font-weight:500;
+  padding:0 10px;height:56px;white-space:nowrap;position:relative;flex-shrink:0;
+  transition:color .14s;letter-spacing:.1px;
+}
+.bc-btn:hover{color:#fff;}
+.bc-btn.active{color:#fff;font-weight:700;}
+.bc-btn.active::after{
+  content:'';position:absolute;left:8px;right:8px;bottom:0;height:3px;
+  background:var(--gold-soft);border-radius:3px 3px 0 0;
+}
+.bc-btn.logout{color:#F9A8A8;margin-left:6px;}
+.bc-btn.logout:hover{color:#FFC7C7;}
+.nav-user-chip{
+  display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);
+  border-radius:999px;padding:4px 12px 4px 4px;font-size:11.5px;color:#C5DCF0;flex-shrink:0;margin-right:12px;
+}
+.user-av{width:24px;height:24px;border-radius:50%;background:var(--gold-soft);color:var(--navy-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px;}
+
+/* ═══ MAIN CONTENT ═══ */
+.app-body{max-width:1600px;margin:0 auto;padding:20px 22px 60px;}
+.view{display:none;animation:fadein .2s ease;}
+.view.active{display:block;}
+@keyframes fadein{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+
+/* ═══ PAGE HEADER ═══ */
+.ph{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.ph h2{font-size:19px;font-weight:700;color:var(--navy-dark);}
+.ph .phsub{font-size:12px;color:var(--text-muted);margin-top:3px;}
+.today-pill{background:var(--white);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:11.5px;color:var(--text-muted);box-shadow:var(--shadow-sm);}
+
+/* ═══ SEARCH PANEL (matches legacy style) ═══ */
+.sp{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:18px;border-top:3px solid var(--teal);}
+.sp-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;}
+.sf{display:flex;flex-direction:column;gap:4px;}
+.sf label{font-size:10.5px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.4px;}
+.sf input,.sf select{border:1.5px solid var(--border);border-radius:var(--r-sm);padding:7.5px 10px;font-size:13px;background:#FAFBFD;color:var(--text);min-width:130px;}
+.sf input:focus,.sf select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(42,157,143,.12);background:#fff;}
+.radio-row{display:flex;gap:14px;align-items:center;padding-top:6px;}
+.ro{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--text);cursor:pointer;font-weight:500;white-space:nowrap;}
+.ro input{accent-color:var(--teal);}
+.btn-row{display:flex;gap:8px;align-items:flex-end;}
+.btn{border:none;border-radius:var(--r-sm);padding:8px 16px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all .14s;white-space:nowrap;}
+.btn-navy{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(27,63,107,.28);}
+.btn-navy:hover{background:var(--navy-mid);}
+.btn-ghost{background:var(--gray-bg);color:var(--text);}
+.btn-ghost:hover{background:var(--border);}
+.btn-outline{background:transparent;color:var(--teal);border:1.5px solid var(--teal);}
+.btn-outline:hover{background:rgba(42,157,143,.08);}
+.btn-teal{background:var(--teal);color:#fff;box-shadow:0 2px 6px rgba(42,157,143,.3);}
+.btn-teal:hover{background:var(--teal-light);}
+.btn-sm{padding:5.5px 11px;font-size:11.5px;}
+.total-rec{font-size:12.5px;color:var(--navy);font-weight:700;margin-top:10px;}
+.total-rec span{color:var(--teal);}
+
+/* ═══ BADGE ═══ */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3.5px 9px;border-radius:999px;font-size:10.5px;font-weight:700;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;}
+.bg-green{background:var(--green-bg);color:var(--green);}
+.bg-amber{background:var(--amber-bg);color:var(--amber);}
+.bg-red{background:var(--red-bg);color:var(--red);}
+.bg-blue{background:var(--blue-bg);color:var(--navy);}
+.bg-gray{background:var(--gray-bg);color:var(--text-muted);}
+
+/* ═══ RESULT ROW — main MPTRACK panel ═══ */
+.result-row{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden;border:1px solid var(--border-light);}
+.rr-head{
+  background:var(--navy);color:#fff;padding:9px 16px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+.rr-head .rh-name{font-size:13.5px;font-weight:700;}
+.rr-head .rh-meta{font-size:11.5px;color:#A8C6DE;font-family:var(--mono);}
+
+/* panels = horizontal scroll for faithful legacy layout */
+.panels-outer{overflow-x:auto;}
+.panels{display:flex;min-width:max-content;}
+.panel{
+  padding:11px 13px;border-right:1px solid var(--border-light);
+  flex-shrink:0;display:flex;flex-direction:column;gap:0;
+}
+.panel:last-child{border-right:none;}
+.panel-title{
+  font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.55px;
+  color:var(--navy);background:var(--blue-bg);border-radius:5px;padding:3px 7px;
+  margin-bottom:9px;display:inline-flex;align-items:center;gap:5px;
+}
+.panel-title::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--teal);}
+.pf{margin-bottom:8px;}
+.pf:last-child{margin-bottom:0;}
+.pf label{display:block;font-size:9.5px;color:var(--text-light);text-transform:uppercase;letter-spacing:.3px;font-weight:700;margin-bottom:2px;}
+.pf .v{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.3;}
+.pf .v.mono{font-family:var(--mono);font-size:11.5px;color:var(--navy);}
+.pf .v.muted{color:var(--text-muted);font-weight:500;}
+.pf .v.empty{color:var(--text-light);font-style:italic;font-weight:400;}
+/* highlight for the sampling panel with new fields */
+.panel.highlight{background:linear-gradient(180deg,#FFFDF5,#FFFBEC);}
+.panel.highlight .panel-title{background:#FEF3C4;color:#8A6200;}
+.panel.highlight .panel-title::before{background:var(--gold);}
+.new-tag{
+  font-size:8px;font-weight:800;background:var(--gold);color:var(--navy-dark);
+  padding:1px 5px;border-radius:4px;letter-spacing:.3px;margin-left:4px;vertical-align:top;
+}
+/* sampling date fields — look like native input but styled */
+.date-field{
+  border:1.3px solid var(--border);border-radius:5px;padding:5px 8px;
+  font-size:11.5px;font-family:var(--mono);color:var(--navy);background:#FAFBFD;
+  width:130px;display:block;
+}
+.date-field:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(42,157,143,.12);}
+/* remarks panel */
+.panel.remarks-panel{min-width:170px;flex:1;}
+.remarks-panel textarea{
+  width:150px;min-height:120px;border:1.3px solid var(--border);border-radius:5px;
+  padding:7px 9px;font-size:12px;resize:vertical;background:#FAFBFD;color:var(--text);
+}
+.remarks-panel textarea:focus{outline:none;border-color:var(--teal);}
+/* save btn panel */
+.panel.save-panel{justify-content:flex-start;padding-top:14px;min-width:64px;}
+.save-btn{
+  background:var(--red-bg);color:var(--red);border:1.3px solid rgba(166,32,32,.3);
+  border-radius:5px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;
+  transition:all .14s;
+}
+.save-btn:hover{background:#F5C6C6;}
+/* IHC box */
+.ihc-box{
+  width:60px;height:34px;border:1.3px solid var(--gold);border-radius:5px;
+  background:#FFFBEC;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--amber);font-weight:600;
+}
+/* TAT inline */
+.tat-line{display:flex;flex-direction:column;gap:6px;min-width:110px;}
+.tat-entry{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;}
+.tat-entry .lbl{color:var(--text-muted);font-weight:500;}
+.tat-entry .val{font-weight:700;color:var(--navy);}
+.tat-entry .val.red{color:var(--red);}
+.tat-entry .val.green{color:var(--green);}
+.tat-entry .val.amber{color:var(--amber);}
+
+/* ═══ REQUISITION LIST TABLE ═══ */
+.tw{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{
+  background:var(--navy);color:#E8F1FA;text-align:left;padding:10px 14px;
+  font-size:10px;text-transform:uppercase;letter-spacing:.4px;font-weight:700;
+}
+tbody tr{border-bottom:1px solid var(--border-light);transition:background .1s;}
+tbody tr:nth-child(even){background:var(--row-alt);}
+tbody tr:hover{background:#EBF4F9;cursor:pointer;}
+tbody td{padding:9px 14px;}
+td.mono{font-family:var(--mono);font-size:11.5px;color:var(--navy);font-weight:600;}
+.row-empty{text-align:center;padding:36px;color:var(--text-muted);}
+
+/* ═══ BARCODE PRINTING TABLE ═══ */
+.bc-row-head{font-size:9.5px;font-weight:700;background:var(--navy);color:#E8F1FA;padding:10px 14px;}
+.bc-entry{
+  display:grid;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border-light);
+  font-size:12px;gap:10px;
+  grid-template-columns:170px 160px 70px 100px 70px 110px 120px 130px 60px;
+}
+.bc-entry:nth-child(odd){background:var(--row-alt);}
+.bc-entry:hover{background:#EBF4F9;}
+.bc-entry .mono-s{font-family:var(--mono);font-size:11px;color:var(--navy);font-weight:600;}
+.bulk-bar{
+  background:#FFFBEC;border:1.3px solid var(--gold);border-radius:var(--r-sm);
+  padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;
+}
+.bulk-bar .lbl{font-size:11px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.3px;}
+.bulk-bar input[type=date]{
+  border:1.3px solid var(--border);border-radius:5px;padding:6px 9px;
+  font-size:11.5px;font-family:var(--mono);color:var(--navy);background:#fff;
+}
+
+/* ═══ RECEIVING COUNTER FORM ═══ */
+.form-card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 24px;}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px 18px;margin-bottom:20px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.4px;}
+.fg input,.fg select{
+  border:1.5px solid var(--border);border-radius:var(--r-sm);padding:8px 11px;font-size:13px;
+  background:#FAFBFD;color:var(--text);
+}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(42,157,143,.12);}
+.fg .full{grid-column:1/-1;}
+.fnac-row{display:flex;align-items:center;gap:20px;margin-bottom:20px;}
+.fnac-row label{font-size:12.5px;font-weight:600;color:var(--navy);}
+.fnac-row .ropts{display:flex;gap:14px;}
+.form-btns{display:flex;gap:10px;}
+
+/* ═══ DASHBOARD ═══ */
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px;}
+@media(max-width:1100px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+.stat-card{background:var(--white);border-radius:var(--r);padding:15px 17px;box-shadow:var(--shadow);border-left:3px solid var(--teal);}
+.stat-card.s1{border-left-color:var(--navy);}
+.stat-card.s2{border-left-color:var(--amber);}
+.stat-card.s3{border-left-color:var(--teal);}
+.stat-card.s4{border-left-color:#5D5FEF;}
+.stat-card.s5{border-left-color:var(--green);}
+.sc-label{font-size:10.5px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.sc-num{font-size:28px;font-weight:800;color:var(--navy-dark);margin-top:2px;letter-spacing:-.5px;}
+.sc-delta{font-size:11px;color:var(--text-muted);margin-top:4px;}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
+@media(max-width:900px){.chart-row{grid-template-columns:1fr;}}
+.dash-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px;}
+@media(max-width:1100px){.dash-grid{grid-template-columns:1fr;}}
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;}
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:13px;}
+.card-head .ch-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);}
+.card-head h3{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--navy);}
+
+/* ═══ UTIL ═══ */
+.empty-state{display:flex;flex-direction:column;align-items:center;padding:48px 20px;color:var(--text-muted);text-align:center;}
+.empty-state svg{margin-bottom:12px;opacity:.4;}
+.empty-state h4{font-size:14px;color:var(--text);margin-bottom:4px;}
+.empty-state p{font-size:12.5px;max-width:320px;}
+::-webkit-scrollbar{height:7px;width:7px;}
+::-webkit-scrollbar-thumb{background:#C4CDD8;border-radius:7px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginScreen">
+  <div class="lc">
+    <div class="lc-left">
+      <div>
+        <div class="logo">
+          <div class="logo-mark">MP</div>
+          <div class="logo-text">
+            <h1>MolPath LIMS</h1>
+            <p>Tata Memorial Hospital</p>
+          </div>
+        </div>
+        <h2>Molecular Pathology<br>Tracking System</h2>
+        <p class="desc">Track every FFPE specimen from initial receipt through DNA extraction, molecular assay, and final report release — all in one place.</p>
+        <div class="features">
+          <div class="feat"><span class="feat-dot">✦</span><span>Sample Receipt &amp; Block Request Management</span></div>
+          <div class="feat"><span class="feat-dot">✦</span><span>DNA Extraction &amp; Assay Date Tracking</span></div>
+          <div class="feat"><span class="feat-dot">✦</span><span>Provisional and Finalised Reporting Workflow</span></div>
+          <div class="feat"><span class="feat-dot">✦</span><span>Turnaround Time (TAT) Monitoring</span></div>
+          <div class="feat"><span class="feat-dot">✦</span><span>Barcode Printing &amp; Bulk Date Entry</span></div>
+        </div>
+      </div>
+      <div class="foot">Prototype — Molecular Pathology Department · Internal Use Only</div>
+    </div>
+    <div class="lc-right">
+      <h3>Sign In</h3>
+      <p class="sub">Please enter your laboratory credentials to continue</p>
+      <div class="login-err" id="loginErr">Please enter both a username and password.</div>
+      <div class="lf">
+        <label>Organisation</label>
+        <select id="loginOrg">
+          <option>TMH — 11</option><option>TMH — 12</option>
+          <option>BHU — Khargone</option><option>All Organisations</option>
+        </select>
+      </div>
+      <div class="lf"><label>Username</label><input type="text" id="loginUser" placeholder="e.g. r.tendolkar" autocomplete="username"></div>
+      <div class="lf"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="lf-check">
+        <label><input type="checkbox" checked style="accent-color:var(--teal)"> Remember this device</label>
+        <a href="#">Forgot password?</a>
+      </div>
+      <button class="login-btn" onclick="doLogin()">Log In →</button>
+      <p class="login-hint">Demo prototype — any username and password will sign you in</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="appScreen" style="display:none;">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">MP</div>
+      <div><div class="brand-name">MolPath LIMS</div><div class="brand-sub">Mol. Pathology</div></div>
+    </div>
+    <div class="bc-nav" id="bcNav">
+      <button class="bc-btn active" data-view="mptrack">MPTRACK</button>
+      <span class="bc-sep">›</span>
+      <button class="bc-btn" data-view="trackreq">Track Req.</button>
+      <span class="bc-sep">›</span>
+      <button class="bc-btn" data-view="reqlist">Requisition List</button>
+      <span class="bc-sep">›</span>
+      <button class="bc-btn" data-view="barcode">Barcode</button>
+      <span class="bc-sep">›</span>
+      <button class="bc-btn" data-view="genpathno">Generate Pathno</button>
+      <span class="bc-sep">›</span>
+      <button class="bc-btn" data-view="blockreq">Block Request</button>
+      <span class="bc-sep">›</span>
+      <button class="bc-btn" data-view="search">Search</button>
+      <span class="bc-sep">›</span>
+      <button class="bc-btn" data-view="refund">Refund</button>
+      <span class="bc-sep">›</span>
+      <button class="bc-btn logout" onclick="doLogout()">Log Out</button>
+    </div>
+    <div class="nav-user-chip">
+      <div class="user-av" id="userAv">RT</div>
+      <span id="userLabel">TMH — 11</span>
+    </div>
+  </div>
+
+  <div class="app-body">
+
+    <!-- ═══ MPTRACK — REQUISITION TRACKING (MAIN) ═══ -->
+    <section class="view active" id="view-mptrack">
+      <div class="ph"><div><h2>Requisition Tracking</h2><p class="phsub">Search a specimen by Case No., Path No., Requisition No. or Stage</p></div><div class="today-pill">19-Jun-2026</div></div>
+      <div class="sp">
+        <div class="sp-row">
+          <div class="sf"><label>Organisation</label><select id="mpOrg"><option>TMH — 11</option><option>TMH — 12</option><option>All Organisations</option></select></div>
+          <div class="sf">
+            <label>Search by</label>
+            <div class="radio-row">
+              <label class="ro"><input type="radio" name="mpMode" value="case" checked> Case No.</label>
+              <label class="ro"><input type="radio" name="mpMode" value="path"> Path No.</label>
+              <label class="ro"><input type="radio" name="mpMode" value="req"> Requisition</label>
+              <label class="ro"><input type="radio" name="mpMode" value="stage"> Stages</label>
+            </div>
+          </div>
+          <div class="sf">
+            <label id="mpFieldLabel">Case No.</label>
+            <input type="text" id="mpSearchVal" placeholder="e.g. 11F2026/010669" style="min-width:170px;">
+          </div>
+          <div class="sf">
+            <label>Matched Req No.</label>
+            <input type="text" id="mpMatchedReq" readonly style="background:var(--gray-bg);color:var(--text-muted);min-width:160px;">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-navy" onclick="doMPSearch()">Show</button>
+            <button class="btn btn-ghost" onclick="refreshMP()">↻ Refresh</button>
+          </div>
+        </div>
+        <div class="total-rec" id="mpTotalRec"></div>
+      </div>
+      <div id="mpResults"></div>
+    </section>
+
+    <!-- ═══ TRACK REQ — RECEIVING COUNTER ═══ -->
+    <section class="view" id="view-trackreq">
+      <div class="ph"><div><h2>Track Requisition — Receiving Counter</h2><p class="phsub">Register a new specimen received at the Molecular Pathology department</p></div></div>
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="fg"><label>Case No.</label><input type="text" id="rc_case" placeholder="e.g. 11F2026/014879"></div>
+          <div class="fg"><label>Reg No.</label><input type="text" id="rc_reg" placeholder="NRO/2026/00812"></div>
+          <div class="fg"><label>Name</label><input type="text" id="rc_name" placeholder="Patient full name"></div>
+          <div class="fg"><label>DMG</label><select id="rc_dmg"><option>DMG - NEURO ONCOLOGY</option><option>DMG - BREAST SERVICE</option><option>DMG - GYNEC ONCOLOGY</option><option>DMG - GASTROINTESTINAL ONCOLOGY</option><option>DMG - HEAD & NECK(A)</option><option>DMG - HEAD & NECK(B)</option><option>DMG - HEAD & NECK(C)</option><option>DMG - THORACIC</option><option>DMG - URO ONCOLOGY</option><option>DMG ADULT HEMATOLOGY</option></select></div>
+          <div class="fg"><label>MP No.</label><input type="text" id="rc_mp" placeholder="e.g. 2611S07450"></div>
+          <div class="fg"><label>Material</label><select id="rc_mat"><option>Select Material</option><option>FFPE Block</option><option>Cell Block</option><option>Fresh Tissue</option><option>Cytology Smear</option></select></div>
+          <div class="fg"><label>Material Quantity</label><input type="number" id="rc_qty" placeholder="1"></div>
+          <div class="fg"><label>Category</label><select id="rc_cat"><option>C</option><option>B</option><option>F</option><option>NC</option></select></div>
+          <div class="fg"><label>Nature of Material</label><input type="text" id="rc_nature" placeholder="Describe if other"></div>
+          <div class="fg"><label>Type</label><select id="rc_type"><option>Select Type</option><option>DNA</option><option>RNA</option><option>Both</option></select></div>
+        </div>
+        <div class="fnac-row">
+          <label style="font-size:12.5px;font-weight:700;color:var(--navy);">FNAC :</label>
+          <div class="ropts">
+            <label class="ro"><input type="radio" name="fnac" value="yes"> Yes</label>
+            <label class="ro"><input type="radio" name="fnac" value="no" checked> No</label>
+          </div>
+        </div>
+        <div class="form-btns">
+          <button class="btn btn-navy" onclick="saveReceiving()">SAVE ALL</button>
+          <button class="btn btn-ghost" onclick="clearReceiving()">CLEAR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ REQUISITION LIST ═══ -->
+    <section class="view" id="view-reqlist">
+      <div class="ph"><div><h2>Requisition List</h2><p class="phsub">Date-range listing of all specimens received at the department</p></div></div>
+      <div class="sp">
+        <div class="sp-row">
+          <div class="sf"><label>Organisation</label><select id="rlOrg"><option>All Organisations</option><option>TMH — 11</option><option>TMH — 12</option></select></div>
+          <div class="sf"><label>Receiving From Date</label><input type="date" id="rlFrom" value="2026-06-13"></div>
+          <div class="sf"><label>To Date</label><input type="date" id="rlTo" value="2026-06-19"></div>
+          <div class="sf"><label>Test Code</label><select id="rlTest"><option>All Test Code</option><option>F353 — POLE Mutation</option><option>F684 — MGMT Methylation</option><option>F336 — DPYD Mutation</option><option>F693 — NGS Solid Tumour</option><option>F337 — EBV DNA</option></select></div>
+          <div class="sf"><label>Select Type</label><select id="rlType"><option>Select Type</option><option>DNA</option><option>RNA</option></select></div>
+          <div class="sf"><label>Req No.</label><input type="text" id="rlReqNo" placeholder="optional"></div>
+          <div class="btn-row">
+            <button class="btn btn-navy" onclick="renderReqList()">Show</button>
+            <button class="btn btn-ghost" onclick="resetReqList()">↻ Refresh</button>
+            <button class="btn btn-outline" onclick="exportCSV()">⬇ Export to Excel</button>
+          </div>
+        </div>
+        <div class="total-rec" id="rlTotal"></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>ORG</th><th>CASENO</th><th>NAME</th><th>PAT CATG</th><th>AGE</th><th>GENDER</th><th>DMGNAME</th><th>REQNO</th><th>REQ_STATUS</th><th>SER_CODE</th><th>SER_DET</th></tr></thead>
+          <tbody id="rlBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══ BARCODE PRINTING ═══ -->
+    <section class="view" id="view-barcode">
+      <div class="ph"><div><h2>Barcode Printing</h2><p class="phsub">Record and print DNA extraction dates for FFPE specimens</p></div></div>
+      <div class="sp">
+        <div class="sp-row">
+          <div class="sf"><label>Organisation</label><select><option>TMH — 11</option><option>TMH — 12</option></select></div>
+          <div class="sf">
+            <label>Search by</label>
+            <div class="radio-row">
+              <label class="ro"><input type="radio" name="bcMode" value="date" checked> Datewise</label>
+              <label class="ro"><input type="radio" name="bcMode" value="case"> Case No.</label>
+              <label class="ro"><input type="radio" name="bcMode" value="req"> Req No.</label>
+            </div>
+          </div>
+          <div class="sf"><label>Receiving From Date</label><input type="date" id="bcFrom" value="2026-06-08"></div>
+          <div class="sf"><label>To Date</label><input type="date" id="bcTo" value="2026-06-19"></div>
+          <div class="sf"><label>Sample Type</label><select><option>FFPE — DNA</option><option>Cell Block</option><option>Both</option></select></div>
+          <div class="btn-row">
+            <button class="btn btn-navy" onclick="renderBarcode()">Show</button>
+            <button class="btn btn-ghost" onclick="renderBarcode()">↻ Refresh</button>
+            <button class="btn btn-teal" onclick="sendBarcode()">🏷 Send to Barcode</button>
+          </div>
+        </div>
+      </div>
+      <div class="bulk-bar">
+        <span class="lbl">Change All Extraction Date</span>
+        <input type="date" id="bulkExt" value="">
+        <button class="btn btn-ghost btn-sm" onclick="bulkDate('ext')">Change All</button>
+        <span class="lbl" style="margin-left:18px;">Change All Assay Date</span>
+        <input type="date" id="bulkAssay" value="">
+        <button class="btn btn-ghost btn-sm" onclick="bulkDate('assay')">Change All</button>
+      </div>
+      <div class="tw" id="barcodeWrap">
+        <div style="display:grid; grid-template-columns:170px 150px 70px 110px 70px 120px 50px 150px 140px 80px; padding:10px 14px; background:var(--navy); font-size:9.5px; font-weight:700; color:#E8F1FA; text-transform:uppercase; letter-spacing:.4px; min-width:max-content;">
+          <span>Org Req No.</span><span>Case No.</span><span>DMG</span><span>SP Pathno</span><span>Block No.</span><span>MP Pathno</span><span>DNA</span>
+          <span>Extraction Date <span class="new-tag">NEW</span></span>
+          <span>Assay Date <span class="new-tag">NEW</span></span>
+          <span></span>
+        </div>
+        <div id="bcBody" style="overflow-x:auto;"></div>
+      </div>
+    </section>
+
+    <!-- ═══ GENERATE PATHNO ═══ -->
+    <section class="view" id="view-genpathno">
+      <div class="ph"><div><h2>Generate Pathno</h2><p class="phsub">Assign MP numbers to newly received specimens</p></div></div>
+      <div class="form-card" style="text-align:center;padding:48px;">
+        <p style="color:var(--text-muted);font-size:13.5px;">Pathno generation module — functional implementation pending integration with the laboratory numbering system.</p>
+        <button class="btn btn-navy" style="margin:18px auto 0;" onclick="switchView('mptrack')">← Back to MPTRACK</button>
+      </div>
+    </section>
+
+    <!-- ═══ BLOCK REQUEST ═══ -->
+    <section class="view" id="view-blockreq">
+      <div class="ph"><div><h2>Block Request</h2><p class="phsub">Manage FFPE block retrieval requests from the histopathology archive</p></div></div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>MP No.</th><th>Case No.</th><th>Block No.</th><th>Requested By</th><th>Request Date</th><th>Request Status</th><th>Retrieval Status</th></tr></thead>
+          <tbody id="brBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══ SEARCH ═══ -->
+    <section class="view" id="view-search">
+      <div class="ph"><div><h2>Search</h2><p class="phsub">Quick search across all specimens in the laboratory register</p></div></div>
+      <div class="sp">
+        <div class="sp-row">
+          <div class="sf" style="min-width:280px;"><label>Search (name, MP No., Case No., test...)</label><input type="text" id="quickQ" oninput="renderQuickSearch()" placeholder="Start typing..."></div>
+        </div>
+      </div>
+      <div class="tw"><table><thead><tr><th>MP No.</th><th>Case No.</th><th>Patient</th><th>DMG</th><th>Test</th><th>Status</th></tr></thead><tbody id="quickBody"></tbody></table></div>
+    </section>
+
+    <!-- ═══ REFUND ═══ -->
+    <section class="view" id="view-refund">
+      <div class="ph"><div><h2>Refund</h2><p class="phsub">Manage refund requests for molecular test requisitions</p></div></div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Case No.</th><th>Patient</th><th>Refund By &amp; On</th><th>Reason</th><th>Status</th></tr></thead>
+          <tbody id="refundBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div><!-- app-body -->
+</div><!-- appScreen -->
+
+<script>
+/* ═══════════════════════════════════════════════
+   MOCK DATA  —  mirrors TMH Molecular Pathology
+   register format (all values are fictional demo
+   data for prototype purposes)
+   ═══════════════════════════════════════════════ */
+const TODAY = new Date(2026,5,19);
+const WF = ["Sample Received","Block Requested","Block Retrieved","Sectioning Completed","DNA Extraction","Quality Check","Assay Performed","Data Analysis","Reporting","Final Report Released"];
+function dOff(n){ if(n===null||n===undefined) return null; const d=new Date(TODAY); d.setDate(d.getDate()-n); return d; }
+function fmt(dt){ if(!dt) return null; const m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return `${String(dt.getDate()).padStart(2,'0')}-${m[dt.getMonth()]}-${dt.getFullYear()}`; }
+function fmtDT(dt,hh,mm){ if(!dt) return null; return `${fmt(dt)}  ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`; }
+function iso(dt){ if(!dt) return ''; return dt.toISOString().slice(0,10); }
+function fromISO(s){ if(!s) return null; const [y,mo,d]=s.split('-').map(Number); return new Date(y,mo-1,d); }
+function dbw(a,b){ return Math.round((b-a)/86400000); }
+function v(val,cls){ return val ? `<span class="v${cls?' '+cls:''}">${val}</span>` : `<span class="v empty">— pending</span>`; }
+
+const DATA = [
+  { caseNo:"11F2026/010669", reqNo:"FZZMP26007310", org:"TMH",
+    pat:{name:"Rasika R. Mohite", gender:"Female", cat:"C", dmg:"DMG - NEURO ONCOLOGY", age:43, regNo:"NRO/2026/10669"},
+    req:{printed:true, status:"Final Reporting Done", date:dOff(18), test:"F636 — RT-PCR for PAX3-FKHR / PAX7-FKHR Translocation", collDt:null, recvDt:dOff(18)},
+    samp:{mp:"2611S05026", src:"Out", type:"FFPE", spPath:"014842/DB", block:"6", extDate:dOff(15), assayDate:dOff(8)},
+    block:{by:"Lab Tech — S. Naik", dt:dOff(15), status:"Retrieved"},
+    rep:{result:"Negative for PAX3-FKHR and PAX7-FKHR gene translocation", status:"Committed", ft:"R. Kale — 11/06/2026", prov:"Rasika R. Mohite — 11/06/2026", final:"Poonam Panjwani — 12/06/2026"},
+    tat:{recv:10, typing:1}, ihc:"Not Reqd", refund:{by:"already extraction 14842DB-5 on 01/5", reason:"Noted"}, remarks:"Already extraction done on 14842DB-5 on 01/5; report committed.", stage:10, tc:"F636" },
+
+  { caseNo:"11F2026/014879", reqNo:"FZZMP26007451", org:"TMH",
+    pat:{name:"Kavita R. Deshmukh", gender:"Female", cat:"C", dmg:"DMG - NEURO ONCOLOGY", age:54, regNo:"NRO/2026/14879"},
+    req:{printed:false, status:"Final Reporting Done", date:dOff(11), test:"F636 — RT-PCR for PAX3-FKHR / PAX7-FKHR Translocation", collDt:null, recvDt:dOff(11)},
+    samp:{mp:"2611S06117", src:"Out", type:"FFPE", spPath:"019441/DB", block:"1", extDate:dOff(6), assayDate:dOff(2)},
+    block:{by:"Lab Tech — A. Pillai", dt:dOff(10), status:"Retrieved"},
+    rep:{result:"Negative for PAX3-FKHR and PAX7-FKHR gene translocation", status:"Committed", ft:"R. Kale — 13/06/2026", prov:"Dr. P. Iyer — 13/06/2026", final:"Dr. S. Menon — 14/06/2026"},
+    tat:{recv:11, typing:1}, ihc:"Not Reqd", refund:null, remarks:"Extraction completed on block 1; final report released.", stage:10, tc:"F636" },
+
+  { caseNo:"11F2026/004204", reqNo:"FZZMP26007556", org:"TMH",
+    pat:{name:"Rajesh Kumar", gender:"Male", cat:"C", dmg:"DMG - GASTROINTESTINAL ONCOLOGY", age:49, regNo:"GIO/2026/04204"},
+    req:{printed:false, status:"Receiving", date:dOff(9), test:"F336 — DPYD Mutation Detection", collDt:null, recvDt:dOff(9)},
+    samp:{mp:"2611S06121", src:"In", type:"FFPE", spPath:"006560/DB", block:"1", extDate:dOff(4), assayDate:null},
+    block:{by:"Lab Tech — S. Naik", dt:dOff(8), status:"Retrieved"},
+    rep:{result:null, status:"Awaiting Assay", ft:null, prov:null, final:null},
+    tat:{recv:9, typing:null}, ihc:"Pending", refund:null, remarks:"DNA QC passed; awaiting assay scheduling.", stage:5, tc:"F336" },
+
+  { caseNo:"11F2026/000850", reqNo:"FZZMP26007548", org:"TMH",
+    pat:{name:"Savitri Devi Rathod", gender:"Female", cat:"C", dmg:"DMG - GYNEC ONCOLOGY", age:68, regNo:"GYN/2026/00850"},
+    req:{printed:false, status:"Receiving", date:dOff(15), test:"F684 — MGMT Gene Promoter Methylation", collDt:null, recvDt:dOff(15)},
+    samp:{mp:"2611S06124", src:"Out", type:"FFPE", spPath:"001346/DB", block:"12", extDate:dOff(9), assayDate:dOff(3)},
+    block:{by:"Lab Tech — A. Pillai", dt:dOff(14), status:"Retrieved"},
+    rep:{result:"Methylated", status:"Under Review", ft:"R. Kale — 16/06/2026", prov:"Dr. P. Iyer — 16/06/2026", final:null},
+    tat:{recv:15, typing:3}, ihc:"Not Reqd", refund:null, remarks:"Provisional report issued; awaiting senior sign-off.", stage:9, tc:"F684" },
+
+  { caseNo:"11F2026/009992", reqNo:"FZZMP26007501", org:"TMH",
+    pat:{name:"Rabita Devi Lakra", gender:"Female", cat:"C", dmg:"DMG - GYNEC ONCOLOGY", age:41, regNo:"GYN/2026/09992"},
+    req:{printed:false, status:"Receiving", date:dOff(7), test:"F353 — POLE Mutation Analysis", collDt:null, recvDt:dOff(7)},
+    samp:{mp:"2611S06126", src:null, type:null, spPath:null, block:null, extDate:null, assayDate:null},
+    block:{by:null, dt:null, status:"Requested"},
+    rep:{result:null, status:"Not Started", ft:null, prov:null, final:null},
+    tat:{recv:7, typing:null}, ihc:null, refund:null, remarks:"Block requested; awaiting retrieval from archive.", stage:2, tc:"F353" },
+
+  { caseNo:"11F2026/013755", reqNo:"FZZMP26007558", org:"TMH",
+    pat:{name:"Shashibala Verma", gender:"Female", cat:"C", dmg:"DMG - GYNEC ONCOLOGY", age:65, regNo:"GYN/2026/13755"},
+    req:{printed:false, status:"Receiving", date:dOff(13), test:"F684 — MGMT Gene Promoter Methylation", collDt:null, recvDt:dOff(13)},
+    samp:{mp:"2611S06132", src:"Out", type:"FFPE", spPath:"020467/DB", block:"1", extDate:dOff(8), assayDate:dOff(1)},
+    block:{by:"Lab Tech — S. Naik", dt:dOff(12), status:"Retrieved"},
+    rep:{result:"Unmethylated", status:"Under Review", ft:"R. Kale — 18/06/2026", prov:"Dr. P. Iyer — 18/06/2026", final:null},
+    tat:{recv:13, typing:1}, ihc:"Not Reqd", refund:null, remarks:"Report drafted; pending final review.", stage:9, tc:"F684" },
+
+  { caseNo:"11F2026/009582", reqNo:"FZZMP26007561", org:"TMH",
+    pat:{name:"Vinod D. Pise", gender:"Male", cat:"C", dmg:"DMG - URO ONCOLOGY", age:72, regNo:"URO/2026/09582"},
+    req:{printed:false, status:"Receiving", date:dOff(6), test:"F337 — EBV DNA Detection", collDt:null, recvDt:dOff(6)},
+    samp:{mp:"2611S06133", src:"Out", type:"FFPE", spPath:"014617/DB", block:"0", extDate:dOff(2), assayDate:null},
+    block:{by:"Lab Tech — A. Pillai", dt:dOff(5), status:"Retrieved"},
+    rep:{result:null, status:"Awaiting Assay", ft:null, prov:null, final:null},
+    tat:{recv:6, typing:null}, ihc:"Pending", refund:null, remarks:"QC in progress; next assay batch scheduled.", stage:6, tc:"F337" },
+
+  { caseNo:"11F2026/014585", reqNo:"FZZMP26007560", org:"TMH",
+    pat:{name:"Ahmed Z. Sheikh", gender:"Male", cat:"NC", dmg:"DMG - NEURO ONCOLOGY", age:36, regNo:"NRO/2025/14585"},
+    req:{printed:true, status:"Final Reporting Done", date:dOff(18), test:"F693 — NGS Targeted Panel for Solid Tumour", collDt:null, recvDt:dOff(18)},
+    samp:{mp:"2611S06141", src:"Out", type:"FFPE", spPath:"021667/DB", block:"2", extDate:dOff(12), assayDate:dOff(5)},
+    block:{by:"Lab Tech — A. Pillai", dt:dOff(17), status:"Retrieved"},
+    rep:{result:"Pathogenic variant detected", status:"Final Report Released", ft:"R. Kale — 15/06/2026", prov:"Dr. P. Iyer — 16/06/2026", final:"Dr. S. Menon — 17/06/2026"},
+    tat:{recv:18, typing:4}, ihc:"Not Reqd", refund:null, remarks:"Final report released and dispatched.", stage:10, tc:"F693" },
+
+  { caseNo:"11F2026/011754", reqNo:"FZZMP26007887", org:"TMH",
+    pat:{name:"Sachin M. Patil", gender:"Male", cat:"C", dmg:"DMG - HEAD & NECK(B)", age:45, regNo:"HNK/2026/11754"},
+    req:{printed:false, status:"Receiving", date:dOff(10), test:"F336 — DPYD Mutation Detection", collDt:null, recvDt:dOff(10)},
+    samp:{mp:"2611S06158", src:"In", type:"FFPE", spPath:"011887/DB", block:"1", extDate:dOff(5), assayDate:dOff(0)},
+    block:{by:"Lab Tech — S. Naik", dt:dOff(9), status:"Retrieved"},
+    rep:{result:null, status:"In Progress", ft:null, prov:null, final:null},
+    tat:{recv:10, typing:null}, ihc:"Pending", refund:null, remarks:"Assay run today; results expected within 48 hours.", stage:7, tc:"F336" },
+
+  { caseNo:"11F2025/031961", reqNo:"FZZMP26007617", org:"TMH",
+    pat:{name:"Rakesh T. Bhonsle", gender:"Male", cat:"F", dmg:"DMG ADULT HEMATOLOGY", age:67, regNo:"HEM/2025/31961"},
+    req:{printed:false, status:"Receiving", date:dOff(8), test:"F337 — EBV DNA Detection", collDt:null, recvDt:dOff(8)},
+    samp:{mp:"2611S06180", src:"In", type:"Cell Block", spPath:"015602/DB", block:"1", extDate:dOff(3), assayDate:dOff(1)},
+    block:{by:"Lab Tech — A. Pillai", dt:dOff(7), status:"Retrieved"},
+    rep:{result:"FLT3-ITD Positive", status:"Under Review", ft:"R. Kale — 18/06/2026", prov:"Dr. P. Iyer — 18/06/2026", final:null},
+    tat:{recv:8, typing:1}, ihc:"Not Reqd",
+    refund:{by:"Billing — N. Rane", reason:"Duplicate test requisition raised in error"},
+    remarks:"Urgent case — expedited sign-off requested by hematology.", stage:9, tc:"F337" },
+];
+
+/* ═══ STATUS COLOUR ═══ */
+function repBadge(s){
+  if(!s||s==='Not Started') return 'bg-gray';
+  if(s==='Final Report Released'||s==='Committed') return 'bg-green';
+  if(s==='Final Reporting Done') return 'bg-green';
+  if(s==='Under Review'||s==='In Progress') return 'bg-blue';
+  if(s==='Awaiting Assay') return 'bg-amber';
+  return 'bg-gray';
+}
+function reqBadge(s){
+  if(!s) return 'bg-gray';
+  if(s==='Final Reporting Done') return 'bg-green';
+  if(s==='Receiving') return 'bg-blue';
+  return 'bg-gray';
+}
+function tatColour(days, target){ if(days===null||days===undefined) return ''; if(days<=target) return 'green'; if(days<=target+3) return 'amber'; return 'red'; }
+
+/* ═══ LOGIN / LOGOUT ═══ */
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value.trim();
+  const err=document.getElementById('loginErr');
+  if(!u||!p){err.classList.add('show');return;}
+  err.classList.remove('show');
+  const org=document.getElementById('loginOrg').value;
+  document.getElementById('userLabel').textContent=org;
+  const initials=u.split(/[.\s_]/).filter(Boolean).slice(0,2).map(s=>s[0].toUpperCase()).join('')||'U';
+  document.getElementById('userAv').textContent=initials;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appScreen').style.display='block';
+  switchView('mptrack');
+}
+function doLogout(){
+  document.getElementById('appScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginErr').classList.remove('show');
+}
+
+/* ═══ NAV ═══ */
+document.getElementById('bcNav').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-view]');
+  if(btn) switchView(btn.dataset.view);
+});
+function switchView(name){
+  document.querySelectorAll('.bc-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+  if(name==='reqlist') renderReqList();
+  if(name==='barcode') renderBarcode();
+  if(name==='blockreq') renderBlockReq();
+  if(name==='search') renderQuickSearch();
+  if(name==='refund') renderRefund();
+  if(name==='mptrack'){
+    document.getElementById('mpResults').innerHTML=emptyState("Search a specimen","Select Case No., Path No., Requisition or Stage above, then click Show.");
+    document.getElementById('mpTotalRec').innerHTML='';
+    document.getElementById('mpMatchedReq').value='';
+  }
+}
+
+/* ═══ MPTRACK ═══ */
+document.querySelectorAll('input[name="mpMode"]').forEach(r=>{
+  r.addEventListener('change',()=>{
+    const labels={case:"Case No.",path:"Path No.",req:"Requisition No.",stage:"Stage"};
+    const phs={case:"e.g. 11F2026/010669",path:"e.g. 014842/DB",req:"e.g. FZZMP26007310",stage:"e.g. Assay Performed"};
+    const m=document.querySelector('input[name="mpMode"]:checked').value;
+    document.getElementById('mpFieldLabel').textContent=labels[m];
+    document.getElementById('mpSearchVal').placeholder=phs[m];
+  });
+});
+function doMPSearch(){
+  const mode=document.querySelector('input[name="mpMode"]:checked').value;
+  const q=document.getElementById('mpSearchVal').value.trim().toLowerCase();
+  let res=DATA;
+  if(q){
+    if(mode==='case') res=res.filter(s=>s.caseNo.toLowerCase().includes(q));
+    else if(mode==='path') res=res.filter(s=>(s.samp.spPath||'').toLowerCase().includes(q));
+    else if(mode==='req') res=res.filter(s=>s.reqNo.toLowerCase().includes(q));
+    else if(mode==='stage') res=res.filter(s=>String(s.stage)===q||WF[s.stage-1].toLowerCase().includes(q));
+  }
+  const tr=document.getElementById('mpTotalRec');
+  if(res.length===0){
+    tr.innerHTML='Total Records : <span>0</span> — no matching specimen found.';
+    document.getElementById('mpMatchedReq').value='';
+    document.getElementById('mpResults').innerHTML=emptyState("No results","Try a different search term or mode.");
+    return;
+  }
+  tr.innerHTML=`Total Records : <span>${res.length}</span>`;
+  document.getElementById('mpMatchedReq').value=res[0].reqNo;
+  document.getElementById('mpResults').innerHTML=res.map((s,i)=>buildResultRow(s,i)).join('');
+}
+function refreshMP(){
+  document.getElementById('mpSearchVal').value='';
+  document.getElementById('mpMatchedReq').value='';
+  document.getElementById('mpTotalRec').innerHTML='';
+  document.getElementById('mpResults').innerHTML=emptyState("Search a specimen","Select a search mode above, enter a value, and click Show.");
+}
+
+function buildResultRow(s,idx){
+  const tc=tatColour(s.tat.recv,14);
+  const tc2=tatColour(s.tat.typing,3);
+  const stageIdx=s.stage;
+  let tl='<div style="display:flex;align-items:flex-start;min-width:800px;margin:10px 18px 14px;overflow-x:auto;">';
+  WF.forEach((name,i)=>{
+    const n=i+1,done=n<stageIdx,cur=n===stageIdx;
+    const lineCol=done?'var(--green)':cur?'linear-gradient(90deg,var(--green),var(--navy))':'var(--border)';
+    const circleStyle=done?'background:var(--green);color:#fff;':cur?'background:var(--navy);color:#fff;box-shadow:0 0 0 4px rgba(27,63,107,.15);':'background:var(--gray-bg);color:var(--text-muted);';
+    const nameStyle=done?'color:var(--green);font-weight:600;':cur?'color:var(--navy);font-weight:700;':'color:var(--text-muted);';
+    tl+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;text-align:center;min-width:76px;">
+      ${i>0?`<div style="position:absolute;top:16px;left:0;right:50%;height:3px;background:${lineCol};z-index:0;"></div>`:''}
+      <div style="width:32px;height:32px;border-radius:50%;${circleStyle}display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;position:relative;z-index:1;flex-shrink:0;border:2px solid var(--bg);">${done?'✓':n}</div>
+      <div style="font-size:9px;font-weight:600;margin-top:6px;max-width:72px;line-height:1.25;${nameStyle}">${name}</div>
+    </div>`;
+  });
+  tl+='</div>';
+
+  return `<div class="result-row">
+  <div class="rr-head">
+    <div class="rh-name">${s.pat.name} <span style="font-size:11.5px;font-weight:500;color:#96BDD8;">· ${s.pat.dmg}</span></div>
+    <div class="rh-meta">Case ${s.caseNo} &nbsp;·&nbsp; ${s.reqNo}</div>
+  </div>
+  <!-- workflow timeline -->
+  <div style="border-bottom:1px solid var(--border-light);background:var(--row-alt);">${tl}</div>
+  <!-- panels -->
+  <div class="panels-outer"><div class="panels">
+
+    <div class="panel" style="min-width:155px;">
+      <div class="panel-title">Patient Details</div>
+      <div class="pf"><label>Case No.</label><span class="v mono">${s.caseNo}</span></div>
+      <div class="pf"><label>Name</label><span class="v">${s.pat.name}</span></div>
+      <div class="pf"><label>Gender</label><span class="v">${s.pat.gender}</span></div>
+      <div class="pf"><label>Category</label><span class="v">${s.pat.cat}</span></div>
+      <div class="pf"><label>DMG</label><span class="v" style="font-size:11.5px;">${s.pat.dmg}</span></div>
+    </div>
+
+    <div class="panel" style="min-width:200px;">
+      <div class="panel-title">Req Details</div>
+      <div class="pf"><label>Print Report</label>${s.req.printed?`<a href="#" style="font-size:12px;color:var(--teal);font-weight:700;">Print Report ↗</a>`:`<span class="v empty">—</span>`}</div>
+      <div class="pf"><label>Reg. Status</label><span class="badge ${reqBadge(s.req.status)}">${s.req.status}</span></div>
+      <div class="pf"><label>Reg. Dt.</label><span class="v mono" style="font-size:11px;">${fmt(s.req.date)||'—'}</span></div>
+      <div class="pf"><label>Test Details</label><span class="v" style="font-size:11.5px;">${s.req.test}</span></div>
+      <div class="pf"><label>Collection Dt./Tm.</label><span class="v muted">${fmtDT(s.req.collDt,0,0)||'—'}</span></div>
+      <div class="pf"><label>Receiving Dt./Tm.</label><span class="v mono" style="font-size:11px;">${fmtDT(s.req.recvDt,11,30)||'—'}</span></div>
+    </div>
+
+    <div class="panel highlight" style="min-width:200px;">
+      <div class="panel-title">Samples Details</div>
+      <div class="pf"><label>MP No.</label><span class="v mono">${s.samp.mp||'—'}</span></div>
+      <div class="pf"><label>Sample Source</label><span class="v">${s.samp.src||'—'}</span></div>
+      <div class="pf"><label>Sample Type</label><span class="v">${s.samp.type||'—'}</span></div>
+      <div class="pf"><label>SP Path No.</label><span class="v mono">${s.samp.spPath||'—'}</span></div>
+      <div class="pf"><label>Block No.</label><span class="v">${s.samp.block??'—'}</span></div>
+      <div class="pf">
+        <label>Date of Extraction<span class="new-tag">NEW</span></label>
+        <input type="date" class="date-field" value="${iso(s.samp.extDate)}" onchange="DATA[${idx}].samp.extDate=this.value?new Date(this.value):null">
+      </div>
+      <div class="pf">
+        <label>Date of Assay<span class="new-tag">NEW</span></label>
+        <input type="date" class="date-field" value="${iso(s.samp.assayDate)}" onchange="DATA[${idx}].samp.assayDate=this.value?new Date(this.value):null">
+      </div>
+    </div>
+
+    <div class="panel" style="min-width:170px;">
+      <div class="panel-title">Block Request</div>
+      ${s.block.by?`
+      <div class="pf"><label>Retrieved By</label><span class="v" style="font-size:11.5px;">${s.block.by}</span></div>
+      <div class="pf"><label>Date/Time</label><span class="v mono" style="font-size:11px;">${fmtDT(s.block.dt,13,41)||'—'}</span></div>
+      <div class="pf"><label>Block Retrieval</label><span class="badge bg-green">Retrieved</span></div>
+      `:`<div class="pf"><label>Status</label><span class="badge bg-amber">Requested</span></div>`}
+    </div>
+
+    <div class="panel" style="min-width:200px;">
+      <div class="panel-title">Reporting Details</div>
+      <div class="pf"><label>Test Result</label><span class="v" style="font-size:11.5px;">${s.rep.result||'—'}</span></div>
+      <div class="pf"><label>Report Status</label><span class="badge ${repBadge(s.rep.status)}">${s.rep.status||'—'}</span></div>
+      <div class="pf"><label>First Typing</label><span class="v muted" style="font-size:11px;">${s.rep.ft||'—'}</span></div>
+      <div class="pf"><label>Provisional Reporting</label><span class="v muted" style="font-size:11px;">${s.rep.prov||'—'}</span></div>
+      <div class="pf"><label>Finalised Reporting</label><span class="v muted" style="font-size:11px;">${s.rep.final||'—'}</span></div>
+    </div>
+
+    <div class="panel" style="min-width:130px;">
+      <div class="panel-title">TAT</div>
+      <div class="tat-line">
+        <div class="tat-entry"><span class="lbl">From Receiving</span><span class="val ${tc}">${s.tat.recv} days</span></div>
+        <div class="tat-entry"><span class="lbl">From Typing</span><span class="val ${tc2}">${s.tat.typing!==null?s.tat.typing+' days':'—'}</span></div>
+      </div>
+    </div>
+
+    <div class="panel" style="min-width:80px;">
+      <div class="panel-title">IHC</div>
+      <div class="ihc-box">${s.ihc||'—'}</div>
+    </div>
+
+    <div class="panel" style="min-width:170px;">
+      <div class="panel-title">Refund Details</div>
+      ${s.refund?`
+      <div class="pf"><label>Refund By &amp; On</label><span class="v" style="font-size:11.5px;">${s.refund.by}</span></div>
+      <div class="pf"><label>Reason</label><span class="v muted" style="font-size:11px;">${s.refund.reason}</span></div>
+      `:`<div class="pf"><label>Refund</label><span class="v empty">—</span></div>`}
+    </div>
+
+    <div class="panel remarks-panel" style="min-width:170px;background:#FFFDF8;">
+      <div class="panel-title" style="background:#FEF3C4;color:var(--amber);">Add Remarks</div>
+      <textarea id="rem_${idx}">${s.remarks||''}</textarea>
+    </div>
+
+    <div class="panel save-panel" style="min-width:60px;">
+      <button class="save-btn" onclick="saveRem(${idx})">SAVE</button>
+    </div>
+
+  </div></div>
+  </div>`;
+}
+function saveRem(idx){
+  const btn=event.target;
+  const t=document.getElementById('rem_'+idx);
+  if(t) DATA[idx].remarks=t.value;
+  const orig=btn.textContent;
+  btn.textContent='✓ Saved';
+  btn.style.background='var(--green-bg)';btn.style.color='var(--green)';btn.style.borderColor='rgba(33,122,75,.25)';
+  setTimeout(()=>{btn.textContent=orig;btn.style.background='';btn.style.color='';btn.style.borderColor='';},1400);
+}
+
+/* ═══ REQUISITION LIST ═══ */
+function renderReqList(){
+  const from=fromISO(document.getElementById('rlFrom').value);
+  const to=fromISO(document.getElementById('rlTo').value);
+  const reqFilter=document.getElementById('rlReqNo').value.trim().toLowerCase();
+  let rows=DATA.filter(s=>{
+    const recv=s.req.recvDt;
+    return (!from||recv>=from)&&(!to||recv<=to)&&(!reqFilter||s.reqNo.toLowerCase().includes(reqFilter));
+  });
+  document.getElementById('rlTotal').innerHTML=`Total Records : <span>${rows.length}</span>`;
+  const tbody=document.getElementById('rlBody');
+  if(!rows.length){tbody.innerHTML=`<tr><td colspan="11" class="row-empty">No records match the selected filters.</td></tr>`;return;}
+  tbody.innerHTML=rows.map(s=>{
+    const [code,det]=(s.req.test||'').split(' — ');
+    return `<tr onclick="jumpToCase('${s.caseNo}')">
+      <td>${s.org}</td><td class="mono">${s.caseNo}</td><td>${s.pat.name}</td>
+      <td>${s.pat.cat}</td><td>${s.pat.age}</td><td>${s.pat.gender}</td>
+      <td>${s.pat.dmg}</td><td class="mono">${s.reqNo}</td>
+      <td><span class="badge ${reqBadge(s.req.status)}">${s.req.status}</span></td>
+      <td class="mono">${code||''}</td><td>${det||''}</td>
+    </tr>`;
+  }).join('');
+}
+function resetReqList(){
+  document.getElementById('rlFrom').value='2026-06-13';
+  document.getElementById('rlTo').value='2026-06-19';
+  document.getElementById('rlReqNo').value='';
+  renderReqList();
+}
+function jumpToCase(caseNo){
+  switchView('mptrack');
+  document.querySelector('input[name="mpMode"][value="case"]').checked=true;
+  document.getElementById('mpFieldLabel').textContent='Case No.';
+  document.getElementById('mpSearchVal').value=caseNo;
+  doMPSearch();
+}
+function exportCSV(){
+  const rows=[["Org","Case No","Name","Cat","Age","Gender","DMG","Req No","Status","Test Code","Test Detail"]];
+  DATA.forEach(s=>{const[c,d]=(s.req.test||'').split(' — ');rows.push([s.org,s.caseNo,s.pat.name,s.pat.cat,s.pat.age,s.pat.gender,s.pat.dmg,s.reqNo,s.req.status,c||'',d||'']);});
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='req_list.csv';a.click();
+}
+
+/* ═══ BARCODE ═══ */
+function renderBarcode(){
+  const body=document.getElementById('bcBody');
+  body.innerHTML=DATA.map((s,i)=>{
+    return `<div class="bc-entry" style="min-width:max-content;">
+      <span class="mono-s">${s.org} ${s.reqNo}</span>
+      <span>${s.caseNo}</span>
+      <span>${s.pat.dmg.replace('DMG - ','').replace('DMG ','').substring(0,8)}</span>
+      <span class="mono-s">${s.samp.spPath||'—'}</span>
+      <span>${s.samp.block??'—'}</span>
+      <span class="mono-s">${s.samp.mp}</span>
+      <span>DNA</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input type="date" style="border:1.3px solid var(--border);border-radius:4px;padding:4px 7px;font-size:11px;font-family:var(--mono);color:var(--navy);background:#fff;width:130px;" value="${iso(s.samp.extDate)}" id="bcExt_${i}" onchange="DATA[${i}].samp.extDate=this.value?new Date(this.value):null">
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input type="date" style="border:1.3px solid var(--border);border-radius:4px;padding:4px 7px;font-size:11px;font-family:var(--mono);color:var(--navy);background:#fff;width:130px;" value="${iso(s.samp.assayDate)}" id="bcAssay_${i}" onchange="DATA[${i}].samp.assayDate=this.value?new Date(this.value):null">
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="clearBcDate(${i})">Clear Date</button>
+    </div>`;
+  }).join('');
+}
+function clearBcDate(i){
+  DATA[i].samp.extDate=null;
+  DATA[i].samp.assayDate=null;
+  renderBarcode();
+}
+function bulkDate(type){
+  const val=type==='ext'?document.getElementById('bulkExt').value:document.getElementById('bulkAssay').value;
+  if(!val)return;
+  const dt=new Date(val);
+  DATA.forEach(s=>{ if(type==='ext') s.samp.extDate=dt; else s.samp.assayDate=dt; });
+  renderBarcode();
+}
+function sendBarcode(){
+  const btn=event.target;
+  btn.textContent='✓ Sent to Barcode Printer';
+  setTimeout(()=>{btn.textContent='🏷 Send to Barcode';},1800);
+}
+
+/* ═══ BLOCK REQUEST ═══ */
+function renderBlockReq(){
+  document.getElementById('brBody').innerHTML=DATA.map(s=>`
+    <tr onclick="jumpToCase('${s.caseNo}')">
+      <td class="mono">${s.samp.mp}</td><td class="mono">${s.caseNo}</td>
+      <td>${s.samp.block??'—'}</td>
+      <td>${s.block.by||'—'}</td>
+      <td class="mono">${fmt(s.block.dt)||'—'}</td>
+      <td><span class="badge ${s.block.status==='Retrieved'?'bg-green':'bg-amber'}">${s.block.status}</span></td>
+      <td><span class="badge ${s.block.status==='Retrieved'?'bg-green':'bg-gray'}">${s.block.status==='Retrieved'?'Completed':'Pending'}</span></td>
+    </tr>`).join('');
+}
+
+/* ═══ SEARCH ═══ */
+function renderQuickSearch(){
+  const q=(document.getElementById('quickQ')?.value||'').toLowerCase();
+  const rows=DATA.filter(s=>(s.pat.name+s.samp.mp+s.caseNo+s.req.test).toLowerCase().includes(q));
+  document.getElementById('quickBody').innerHTML=rows.map(s=>`
+    <tr onclick="jumpToCase('${s.caseNo}')">
+      <td class="mono">${s.samp.mp}</td><td class="mono">${s.caseNo}</td>
+      <td>${s.pat.name}</td><td>${s.pat.dmg}</td>
+      <td>${s.req.test}</td>
+      <td><span class="badge ${repBadge(s.rep.status)}">${s.rep.status||'Not Started'}</span></td>
+    </tr>`).join('')||`<tr><td colspan="6" class="row-empty">No results.</td></tr>`;
+}
+
+/* ═══ REFUND ═══ */
+function renderRefund(){
+  const rows=DATA.filter(s=>s.refund);
+  document.getElementById('refundBody').innerHTML=rows.map(s=>`
+    <tr onclick="jumpToCase('${s.caseNo}')">
+      <td class="mono">${s.caseNo}</td><td>${s.pat.name}</td>
+      <td>${s.refund.by}</td><td>${s.refund.reason}</td>
+      <td><span class="badge bg-amber">Pending Review</span></td>
+    </tr>`).join('')||`<tr><td colspan="5" class="row-empty">No refund requests found.</td></tr>`;
+}
+
+/* ═══ RECEIVING COUNTER ═══ */
+function saveReceiving(){
+  const btn=event.target;
+  btn.textContent='✓ Saved';btn.style.background='var(--teal)';
+  setTimeout(()=>{btn.textContent='SAVE ALL';btn.style.background='';},1600);
+}
+function clearReceiving(){
+  ['rc_case','rc_reg','rc_name','rc_mp','rc_qty','rc_nature'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+/* ═══ EMPTY STATE ═══ */
+function emptyState(t,s){
+  return `<div class="card empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8A9BB0" stroke-width="1.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><h4>${t}</h4><p>${s}</p></div>`;
+}
+
+/* INIT */
+document.getElementById('mpResults').innerHTML=emptyState("Search a specimen","Select Case No., Path No., Requisition or Stage above, then click Show.");
+</script>
+</body>
+</html>
